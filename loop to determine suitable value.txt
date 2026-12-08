@@ -1,0 +1,73 @@
+# from sklearn.neighbors import radius_neighbors_graph
+# from scipy.sparse.csgraph import connected_components
+
+# D = np.sqrt(F.shape[1])
+# # build the graph
+# # Generate confusion matrix
+# cm = confusion_matrix(
+#     y_test,
+#     test_preds,
+#     labels=np.arange(len(classes))
+# )
+
+# fig, ax = plt.subplots(figsize=(12, 10))
+
+# ConfusionMatrixDisplay(
+#     confusion_matrix=cm,
+#     display_labels=classes
+# ).plot(
+#     ax=ax,
+#     xticks_rotation=90,
+#     cmap='Blues',
+#     colorbar=False,
+#     values_format='d'
+# )
+
+# plt.title("ResNet18 - Final Test Confusion Matrix")
+# plt.tight_layout()
+# plt.show()
+
+# # Per-class recall
+# print("\nPER-CLASS TEST RECALL")
+
+# for i, cls in enumerate(classes):
+#     total = cm[i].sum()
+#     correct = cm[i, i]
+#     recall = correct / total if total else 0
+
+#     print(
+#         f"{cls:20s} "
+#         f"Recall: {recall:.3f} "
+#         f"({correct}/{total})"
+#     )
+
+# # False alarms among healthy modules
+# ni = classes.index('No-Anomaly')
+# normal_mask = y_test == ni
+
+# false_alarms = (
+#     (test_preds[normal_mask] != ni).sum()
+# )
+
+# normal_count = normal_mask.sum()
+# print("\nNORMAL MODULE FALSE ALARMS")
+# print("Normal test modules:", normal_count)
+# print("False alarms:", false_alarms)
+
+# if normal_count:
+#     print(
+#         "False alarms per 1,000 normal modules:",
+#         round(false_alarms / normal_count * 1000, 2)
+#     )
+# once at the loosest threshold, then tighten it
+# G = radius_neighbors_graph(F, radius=0.02 * D, mode='distance', include_self=False, n_jobs=-1)
+# G.data += 1e-9   # keeps exact duplicates (distance 0) as real edges
+
+# for T in [0.02, 0.015, 0.01, 0.007, 0.005, 0.003]:
+#     Gt = G.copy()
+#     Gt.data = (Gt.data < T * D).astype(float)
+#     Gt.eliminate_zeros()
+#     n, g = connected_components(Gt, directed=False)
+#     s = pd.Series(g).value_counts()
+#     print(f'T={T}: largest={s.iloc[0]} ({s.iloc[0]/len(g):.1%}) | '
+#           f'images in multi-image groups={(s[s>1]).sum()} ({(s[s>1]).sum()/len(g):.1%})')
